@@ -3,111 +3,148 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>☀️마한클 네버스탑🔥</title>
+    <title>☀️티라노 네버스탑🔥</title>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <style>
         :root { 
-            --aurora-bg: linear-gradient(215deg, #d4fc79 0%, #96e6a1 20%, #84fab0 40%, #8fd3f4 60%, #a18cd1 80%, #fbc2eb 100%);
-            --pitch-dark: #4a148c;
-            --pitch-light: #6a1b9a;
-            --accent: #fffb00; 
+            --aurora-bg: linear-gradient(135deg, #00b894 0%, #6c5ce7 52%, #ff4757 100%);
+            --pitch-dark: #3b0d75;
+            --pitch-light: #6c5ce7;
+            --accent-green: #00b894;
+            --accent-red: #ff4757;
+            --accent: #00f5a0; 
             --white: #ffffff; 
-            --bg: #f8f9fa; 
-            --gray: #e0e0e0; 
+            --bg: #f4f6f5; 
+            --gray: #dfe6e9; 
         }
-        body { font-family: 'Pretendard', -apple-system, sans-serif; background-color: #f0f0f0; margin: 0; display: flex; justify-content: center; overflow-x: hidden; }
-        .app-container { width: 100%; max-width: 480px; min-height: 100vh; background: var(--white); display: none; flex-direction: column; position: relative; padding-bottom: 60px; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background-color: #1e1e26; margin: 0; display: flex; justify-content: center; overflow-x: hidden; color: #222; }
+        .app-container { width: 100%; max-width: 480px; min-height: 100vh; background: var(--white); display: flex; flex-direction: column; position: relative; padding-bottom: 80px; box-shadow: 0 0 30px rgba(0,0,0,0.35); }
         
+        /* 상단 미리보기 네비게이션 바 */
+        .preview-nav {
+            position: sticky; top: 0; z-index: 1500;
+            background: rgba(24, 16, 40, 0.94); backdrop-filter: blur(8px);
+            padding: 8px 10px; display: flex; gap: 6px; overflow-x: auto;
+            scrollbar-width: none; border-bottom: 2px solid var(--accent-green);
+        }
+        .preview-nav::-webkit-scrollbar { display: none; }
+        .preview-btn {
+            flex: 0 0 auto; background: rgba(255,255,255,0.12); color: #fff;
+            border: 1px solid rgba(255,255,255,0.2); border-radius: 20px;
+            padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+        }
+        .preview-btn:hover { background: var(--accent-green); color: #111; border-color: var(--accent-green); }
+
         /* ⚽️ 랜딩 화면 */
         #landingScreen {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: var(--aurora-bg); background-size: 400% 400%;
-            animation: auroraMove 10s ease infinite; z-index: 3000;
+            animation: auroraMove 8s ease infinite; z-index: 3000;
             display: flex; flex-direction: column; justify-content: center; align-items: center;
-            overflow: hidden; transition: opacity 0.8s ease-out;
+            overflow: hidden; transition: opacity 0.5s ease-out; cursor: pointer;
         }
         @keyframes auroraMove { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
         .ball-container { position: relative; width: 100%; height: 100px; display: flex; justify-content: center; }
-        .rolling-ball { font-size: 60px; position: absolute; left: -100px; animation: rollAction 2.2s cubic-bezier(0.25, 1, 0.5, 1) forwards; filter: drop-shadow(0 5px 15px rgba(0,0,0,0.2)); }
-        .landing-text { color: #fff; font-size: 22px; font-weight: 900; margin-top: 30px; opacity: 0; animation: fadeIn 1s 1.2s forwards; text-align: center; text-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+        .rolling-ball { font-size: 60px; position: absolute; left: -100px; animation: rollAction 1.8s cubic-bezier(0.25, 1, 0.5, 1) forwards; filter: drop-shadow(0 5px 15px rgba(0,0,0,0.25)); }
+        .landing-text { color: #fff; font-size: 24px; font-weight: 900; margin-top: 25px; text-align: center; text-shadow: 0 2px 10px rgba(0,0,0,0.25); letter-spacing: 1px; }
 
         /* 프로필 설정 */
-        #profileOverlay { position: fixed; top:0; left:0; width:100%; height:100%; background: var(--aurora-bg); background-size: 400% 400%; z-index: 2000; display: none; justify-content: center; align-items: center; backdrop-filter: blur(10px); }
-        .profile-card { background: white; padding: 25px; border-radius: 24px; width: 85%; max-width: 340px; text-align: center; box-sizing: border-box; box-shadow: 0 10px 30px rgba(0,0,0,0.15); }
-        .emoji-picker { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; height: 300px; overflow-y: auto; border: 1px solid #eee; padding: 12px; border-radius: 12px; margin-bottom: 20px; background: #fafafa; }
-        .emoji-item { font-size: 24px; cursor: pointer; padding: 8px 0; border-radius: 8px; transition: 0.2s; display: flex; align-items: center; justify-content: center; }
-        .emoji-item.selected { background: #e1bee7; transform: scale(1.1); }
+        #profileOverlay { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(20, 12, 36, 0.72); z-index: 2500; display: none; justify-content: center; align-items: center; backdrop-filter: blur(8px); }
+        .profile-card { background: white; padding: 24px; border-radius: 24px; width: 88%; max-width: 340px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.25); position: relative; }
+        .emoji-picker { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; height: 220px; overflow-y: auto; border: 1px solid #eee; padding: 10px; border-radius: 12px; margin-bottom: 16px; background: #fafafa; }
+        .emoji-item { font-size: 22px; cursor: pointer; padding: 6px 0; border-radius: 8px; transition: 0.15s; display: flex; align-items: center; justify-content: center; }
+        .emoji-item.selected { background: rgba(108, 92, 231, 0.2); border: 1px solid #6c5ce7; transform: scale(1.1); }
 
         /* 공통 스타일 */
-        .home-header, .header-card { background: var(--aurora-bg); background-size: 200% 200%; padding: 40px 20px; color: white; border-radius: 0 0 30px 30px; }
-        .weather-info { display: flex; align-items: center; gap: 15px; margin-top: 10px; }
-        .temp { font-size: 2.5rem; font-weight: 900; }
-        .section-title { font-size: 18px; font-weight: 800; margin: 25px 20px 10px; color: #333; display: flex; justify-content: space-between; align-items: center; }
-        .todo-item-card { background: #fff; border: 1px solid #eee; border-radius: 15px; padding: 15px; margin: 0 20px 10px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
-        .mini-feed-card { background: #fafafa; border-radius: 12px; padding: 12px; margin: 0 20px 8px; display: flex; align-items: center; gap: 10px; border-left: 4px solid #a18cd1; }
-        
+        .home-header, .header-card { background: var(--aurora-bg); background-size: 200% 200%; padding: 28px 20px 30px; color: white; border-radius: 0 0 28px 28px; box-shadow: 0 8px 20px rgba(108,92,231,0.22); }
+        .weather-info { display: flex; align-items: center; gap: 15px; margin-top: 12px; }
+        .temp { font-size: 2.5rem; font-weight: 900; line-height: 1.1; }
+        .section-title { font-size: 17px; font-weight: 800; margin: 22px 20px 10px; color: #2d1b4e; display: flex; justify-content: space-between; align-items: center; }
+        .todo-item-card { background: #fff; border: 1px solid #e6ecea; border-left: 4px solid var(--accent-green); border-radius: 15px; padding: 14px 15px; margin: 0 20px 10px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 10px rgba(0,0,0,0.03); cursor: pointer; }
+        .mini-feed-card { background: #faf9fd; border-radius: 12px; padding: 12px; margin: 0 20px 8px; display: flex; align-items: center; gap: 10px; border-left: 4px solid var(--accent-red); }
+        .empty-state { font-size: 13px; color: #888; text-align: center; padding: 20px; background: #f8f9fa; margin: 0 20px; border-radius: 12px; }
+
         /* 랭킹 카드 */
-        .rank-card { background: #fff; border-radius: 20px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
-        .rank-title { font-size: 16px; font-weight: 800; color: #4a148c; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
-        .rank-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f9f9f9; }
+        .rank-card { background: #fff; border-radius: 20px; padding: 18px; margin-bottom: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-top: 3px solid var(--accent-green); }
+        .rank-title { font-size: 16px; font-weight: 800; color: var(--pitch-dark); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .rank-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f4f4f4; }
         .rank-badge { width: 24px; height: 24px; border-radius: 50%; background: var(--gray); color: white; font-size: 12px; display: flex; align-items: center; justify-content: center; font-weight: bold; }
-        .rank-item:nth-child(1) .rank-badge { background: #FFD700; }
-        .rank-item:nth-child(2) .rank-badge { background: #C0C0C0; }
-        .rank-item:nth-child(3) .rank-badge { background: #CD7F32; }
+        .rank-item:nth-child(1) .rank-badge { background: #ff4757; }
+        .rank-item:nth-child(2) .rank-badge { background: #6c5ce7; }
+        .rank-item:nth-child(3) .rank-badge { background: #00b894; }
         .rank-info { flex: 1; margin-left: 12px; font-size: 14px; font-weight: 600; }
-        .rank-score { font-size: 13px; color: #7b1fa2; font-weight: bold; }
+        .rank-score { font-size: 13px; color: var(--accent-red); font-weight: bold; }
 
         .user-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-        .profile-trigger { display: flex; align-items: center; gap: 8px; cursor: pointer; background: rgba(255,255,255,0.3); padding: 6px 16px; border-radius: 30px; font-weight: bold; }
-        #sideMenu { position: absolute; top: 70px; left: 15px; width: 200px; background: white; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); display: none; flex-direction: column; z-index: 100; overflow: hidden; }
-        .menu-item { padding: 15px; border-bottom: 1px solid #f0f0f0; font-size: 14px; color: #333; cursor: pointer; }
+        .profile-trigger { display: flex; align-items: center; gap: 8px; cursor: pointer; background: rgba(255,255,255,0.28); padding: 6px 16px; border-radius: 30px; font-weight: bold; }
+        #sideMenu { position: fixed; top: 105px; left: 50%; transform: translateX(-100%); margin-left: 0; width: 190px; background: white; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.25); display: none; flex-direction: column; z-index: 1600; overflow: hidden; }
+        .menu-item { padding: 14px 16px; border-bottom: 1px solid #f0f0f0; font-size: 14px; color: #333; cursor: pointer; font-weight: 600; }
+        .menu-item:hover { background: #f4f1ff; color: var(--pitch-dark); }
         .view-section { display: none; padding: 0; }
-        .view-section.active { display: block; animation: fadeIn 0.3s ease; }
-        .content-padding { padding: 20px; }
+        .view-section.active { display: block; animation: fadeIn 0.25s ease; }
+        .content-padding { padding: 18px 20px; }
 
         /* 캘린더 */
-        .week-grid { display: flex; overflow-x: auto; gap: 10px; padding: 10px 0; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+        .week-grid { display: flex; overflow-x: auto; gap: 8px; padding: 8px 0; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
         .week-grid::-webkit-scrollbar { display: none; }
-        .day-box { flex: 0 0 50px; background: rgba(255,255,255,0.2); border-radius: 12px; padding: 12px 0; text-align: center; cursor: pointer; transition: 0.2s; }
-        .day-box.active { background: var(--white); color: #7b1fa2; font-weight: bold; transform: scale(1.05); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
-        
-        .train-card { background: #fff; border: 1px solid #f0f0f0; border-radius: 20px; padding: 18px; margin-bottom: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.04); position: relative; }
-        .dot-container { display: flex; gap: 6px; margin: 12px 0; }
-        .dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--gray); cursor: pointer; }
-        .dot.active { background: #8fd3f4; border-color: #8fd3f4; }
-        .comment-section { border-top: 1px solid #f5f5f5; padding-top: 12px; margin-top: 10px; }
-        .comment-item { font-size: 0.85rem; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+        .day-box { flex: 0 0 48px; background: rgba(255,255,255,0.22); border-radius: 12px; padding: 10px 0; text-align: center; cursor: pointer; transition: 0.2s; font-size: 14px; }
+        .day-box.active { background: var(--white); color: var(--pitch-dark); font-weight: 900; transform: scale(1.05); box-shadow: 0 4px 10px rgba(0,0,0,0.12); }
 
-        /* 공지사항 관련 */
-        .notice-bar { position: fixed; bottom: 0; left: 0; width: 100%; max-width: 480px; background: #4a148c; color: white; padding: 12px 20px; display: flex; align-items: center; gap: 10px; cursor: pointer; box-sizing: border-box; z-index: 1000; font-size: 13px; }
-        .notice-badge { background: var(--accent); color: #000; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 10px; }
+        /* 트레이닝 노트 카드 & 입력 */
+        .train-card { background: #fff; border: 1px solid #ebe8f5; border-left: 4px solid var(--pitch-light); border-radius: 18px; padding: 16px; margin-bottom: 16px; box-shadow: 0 5px 15px rgba(0,0,0,0.04); position: relative; }
+        .train-note-text { white-space: pre-wrap; word-break: break-word; line-height: 1.55; margin-top: 6px; display: block; color: #222; font-size: 14px; }
+        .train-textarea { width: 100%; min-height: 115px; padding: 14px; border: 1.5px solid #d5ceee; border-radius: 14px; font-family: inherit; font-size: 14px; line-height: 1.55; resize: vertical; outline: none; }
+        .train-textarea:focus { border-color: var(--accent-green); box-shadow: 0 0 0 3px rgba(0,184,148,0.15); }
+        .btn-primary-tri { background: linear-gradient(135deg, #00b894, #6c5ce7, #ff4757); color: white; border: none; border-radius: 12px; font-weight: 800; cursor: pointer; }
+        .dot-container { display: flex; gap: 8px; margin: 12px 0; }
+        .dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--gray); cursor: pointer; transition: 0.15s; }
+        .dot.active { background: var(--accent-green); border-color: var(--accent-green); box-shadow: 0 0 0 2px rgba(0,184,148,0.2); }
+        .comment-section { border-top: 1px solid #f2f2f2; padding-top: 10px; margin-top: 10px; }
+        .comment-item { font-size: 0.85rem; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+
+        /* 공지사항 하단 바 */
+        .notice-bar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: var(--pitch-dark); color: white; padding: 13px 20px; display: flex; align-items: center; gap: 10px; cursor: pointer; z-index: 1400; font-size: 13px; border-top: 2px solid var(--accent-green); }
+        .notice-badge { background: var(--accent-red); color: #fff; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 10px; }
         .notice-content { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
-        .notice-item-card { background: white; border-radius: 15px; padding: 15px; margin-bottom: 12px; border: 1px solid #eee; }
-        .notice-date-text { font-size: 11px; color: #999; margin-bottom: 5px; }
+        .notice-item-card { background: white; border-radius: 14px; padding: 14px; margin-bottom: 12px; border: 1px solid #eee; border-left: 4px solid var(--accent-green); }
+        .notice-date-text { font-size: 11px; color: #999; margin-bottom: 4px; }
 
         @keyframes rollAction { 0% { left: -100px; transform: rotate(0deg); } 100% { left: calc(50% - 30px); transform: rotate(720deg); } }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
 <body>
 
-<div id="landingScreen">
+<div id="landingScreen" onclick="dismissLanding()">
     <div class="ball-container"><div class="rolling-ball">⚽️</div></div>
-    <div class="landing-text">JUST DO IT.<br>MAPO LOAFERS</div>
+    <div class="landing-text">JUST DO IT.<br>FC TYRANNO</div>
+    <div style="color:rgba(255,255,255,0.85); font-size:12px; margin-top:16px;">화면을 탭하면 닫힙니다</div>
 </div>
 
 <div id="profileOverlay">
     <div class="profile-card">
-        <h3 id="modalTitle">🏃‍♀️ 프로필 설정</h3>
-        <p style="font-size: 13px; color: #666; margin-bottom: 15px;">나를 잘 나타내는 이모지를 골라주세요!</p>
-        <input type="text" id="nickInput" onkeypress="if(event.keyCode==13) saveProfile()" placeholder="닉네임 입력" maxlength="6" style="width:90%; padding:12px; margin-bottom:15px; border-radius:10px; border:1px solid #ddd; text-align:center; font-size:16px;">
+        <button onclick="closeProfileModal()" style="position:absolute; top:14px; right:14px; background:#f1f2f6; border:none; width:28px; height:28px; border-radius:50%; cursor:pointer; font-weight:bold;">✕</button>
+        <h3 id="modalTitle" style="margin-top:0; color:#3b0d75;">🦖 프로필 설정</h3>
+        <p style="font-size: 13px; color: #666; margin-bottom: 14px;">나를 잘 나타내는 이모지를 골라주세요!</p>
+        <input type="text" id="nickInput" onkeypress="if(event.keyCode==13) saveProfile()" placeholder="닉네임 입력" maxlength="8" style="width:100%; padding:12px; margin-bottom:14px; border-radius:10px; border:1px solid #ddd; text-align:center; font-size:15px;">
         <div id="emojiPicker" class="emoji-picker"></div>
-        <button onclick="saveProfile()" style="width:100%; height:55px; background:linear-gradient(to right, #a18cd1, #fbc2eb); color:white; border:none; border-radius:12px; font-weight:bold; cursor:pointer; font-size:16px;">저장하고 시작하기</button>
+        <button onclick="saveProfile()" class="btn-primary-tri" style="width:100%; height:48px; font-size:15px;">저장하고 시작하기</button>
     </div>
 </div>
 
 <div class="app-container" id="mainApp">
+    <!-- 상단 화면 전환 바 -->
+    <div class="preview-nav">
+        <button class="preview-btn" onclick="switchView('home')">🏠 홈</button>
+        <button class="preview-btn" onclick="switchView('todo')">📅 노트</button>
+        <button class="preview-btn" onclick="switchView('feed')">👀 친구들</button>
+        <button class="preview-btn" onclick="switchView('rank')">🏆 랭킹</button>
+        <button class="preview-btn" onclick="switchView('notice')">📢 공지</button>
+        <button class="preview-btn" onclick="openProfileEdit()">⚙️ 프로필</button>
+    </div>
+
     <div class="notice-bar" onclick="switchView('notice')">
         <span class="notice-badge">NOTICE</span>
         <div class="notice-content" id="latestNoticeText">공지사항 로딩 중...</div>
@@ -117,45 +154,48 @@
     <main id="homeView" class="view-section active">
         <div class="home-header">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-                <div id="todayDate" style="font-size: 1rem; font-weight: bold;">--년 --월 --일</div>
-                <div onclick="toggleMenu()" style="cursor:pointer; background:rgba(255,255,255,0.3); padding:6px 14px; border-radius:20px; font-size:13px; font-weight:bold;">메뉴</div>
+                <div id="todayDate" style="font-size: 0.95rem; font-weight: bold;">--년 --월 --일</div>
+                <div onclick="toggleMenu()" style="cursor:pointer; background:rgba(255,255,255,0.28); padding:6px 14px; border-radius:20px; font-size:13px; font-weight:bold;">메뉴</div>
             </div>
             <div class="weather-info">
-                <div id="weatherIcon" style="font-size: 3rem;">☀️</div>
-                <div><div class="temp" id="currentTemp">--°</div><div id="weatherDesc" style="font-weight: 600;">날씨 로딩 중...</div></div>
+                <div id="weatherIcon" style="font-size: 2.8rem;">☀️</div>
+                <div>
+                    <div class="temp" id="currentTemp">--°</div>
+                    <div id="weatherDesc" style="font-weight: 600; font-size:14px;">날씨 로딩 중...</div>
+                </div>
             </div>
         </div>
-        <div class="section-title"><span>📅 나의 훈련 일정</span><button onclick="switchView('todo')" style="background:none; border:none; color:#7b1fa2; font-weight:bold; font-size:12px;">전체보기</button></div>
+        <div class="section-title"><span>📅 나의 훈련 일정</span><button onclick="switchView('todo')" style="background:none; border:none; color:#00b894; font-weight:bold; font-size:12px; cursor:pointer;">전체보기</button></div>
         <div id="todoPreviewContainer"></div>
-        <div class="section-title" style="margin-top:10px;"><span>🔥 친구들의 훈련</span><button onclick="switchView('feed')" style="background:none; border:none; color:#7b1fa2; font-weight:bold; font-size:12px;">더보기</button></div>
+        <div class="section-title" style="margin-top:14px;"><span>🔥 친구들의 훈련</span><button onclick="switchView('feed')" style="background:none; border:none; color:#ff4757; font-weight:bold; font-size:12px; cursor:pointer;">더보기</button></div>
         <div id="homeFeedContainer"></div>
     </main>
 
     <main id="todoView" class="view-section">
         <header class="header-card">
             <div class="user-bar">
-                <div class="profile-trigger" onclick="toggleMenu()"><span id="myEmoji">⚽️</span> <span id="myNick">닉네임</span></div>
-                <div onclick="switchView('home')" style="cursor:pointer; font-weight:bold; background:rgba(255,255,255,0.3); padding:6px 14px; border-radius:20px; font-size:13px;">🏠 HOME</div>
+                <div class="profile-trigger" onclick="toggleMenu()"><span id="myEmoji">🦖</span> <span id="myNick">티라노</span></div>
+                <div onclick="switchView('home')" style="cursor:pointer; font-weight:bold; background:rgba(255,255,255,0.28); padding:6px 14px; border-radius:20px; font-size:13px;">🏠 HOME</div>
             </div>
             <div id="calendarArea" class="week-grid"></div>
         </header>
         <div class="content-padding">
-            <h4 id="dateLabel" style="color:#4a148c; margin-top:0;">📅 나의 훈련 일정</h4>
-            <div style="display:flex; gap:8px; margin-bottom:20px;">
-                <input type="text" id="trainInput" onkeypress="if(event.keyCode==13) pushTraining()" placeholder="오늘의 훈련은?" style="flex:1; padding:12px; border:1px solid #ddd; border-radius:10px;">
-                <button onclick="pushTraining()" style="background:#a18cd1; color:white; border:none; border-radius:10px; padding:0 15px; font-weight:bold;">등록</button>
+            <h4 id="dateLabel" style="color:#3b0d75; margin:0 0 12px 0;">📅 나의 트레이닝 노트</h4>
+            <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:20px;">
+                <textarea id="trainInput" class="train-textarea" placeholder="오늘의 훈련 내용, 컨디션, 전술 메모, 잘된 점/아쉬운 점 등을 길게 기록해보세요!"></textarea>
+                <button onclick="pushTraining()" class="btn-primary-tri" style="width:100%; padding:14px; font-size:15px;">🔥 트레이닝 노트 등록</button>
             </div>
             <div id="trainingContainer"></div>
         </div>
     </main>
 
     <main id="feedView" class="view-section">
-        <div class="header-card" style="padding: 20px;"><div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-weight:bold;">👀 친구들 잘하고 있나?</span><span onclick="switchView('home')" style="cursor:pointer; background:rgba(255,255,255,0.3); padding:6px 14px; border-radius:20px; font-size:13px;">🏠</span></div></div>
+        <div class="header-card" style="padding: 20px;"><div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-weight:bold;">👀 친구들 잘하고 있나?</span><span onclick="switchView('home')" style="cursor:pointer; background:rgba(255,255,255,0.28); padding:6px 14px; border-radius:20px; font-size:13px;">🏠</span></div></div>
         <div id="feedContainer" class="content-padding"></div>
     </main>
 
     <main id="rankView" class="view-section">
-        <div class="header-card" style="padding: 20px;"><div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-weight:bold;">🏆 명예의 전당</span><span onclick="switchView('home')" style="cursor:pointer; background:rgba(255,255,255,0.3); padding:6px 14px; border-radius:20px; font-size:13px;">🏠</span></div></div>
+        <div class="header-card" style="padding: 20px;"><div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-weight:bold;">🏆 명예의 전당</span><span onclick="switchView('home')" style="cursor:pointer; background:rgba(255,255,255,0.28); padding:6px 14px; border-radius:20px; font-size:13px;">🏠</span></div></div>
         <div class="content-padding">
             <div class="rank-card"><div class="rank-title">🔥 훈련계획왕</div><div id="planRankList">계산 중...</div></div>
             <div class="rank-card"><div class="rank-title">⭐ 훈련달성왕</div><div id="scoreRankList">계산 중...</div></div>
@@ -164,12 +204,12 @@
     </main>
 
     <main id="noticeView" class="view-section">
-        <div class="header-card" style="padding: 20px;"><div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-weight:bold;">📢 공지사항</span><span onclick="switchView('home')" style="cursor:pointer; background:rgba(255,255,255,0.3); padding:6px 14px; border-radius:20px; font-size:13px;">🏠</span></div></div>
+        <div class="header-card" style="padding: 20px;"><div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-weight:bold;">📢 공지사항</span><span onclick="switchView('home')" style="cursor:pointer; background:rgba(255,255,255,0.28); padding:6px 14px; border-radius:20px; font-size:13px;">🏠</span></div></div>
         <div class="content-padding">
-            <div style="background:#f0f0f0; padding:15px; border-radius:12px; margin-bottom:20px;">
-                <input type="text" id="noticeTitleInput" placeholder="공지 제목" style="width:100%; padding:10px; margin-bottom:8px; border:1px solid #ddd; border-radius:8px; box-sizing:border-box;">
-                <textarea id="noticeBodyInput" placeholder="공지 내용" style="width:100%; padding:10px; height:80px; border:1px solid #ddd; border-radius:8px; box-sizing:border-box;"></textarea>
-                <button onclick="pushNotice()" style="width:100%; padding:12px; background:#4a148c; color:white; border:none; border-radius:8px; margin-top:8px; font-weight:bold;">공지 등록</button>
+            <div style="background:#f4f2fa; padding:15px; border-radius:14px; margin-bottom:20px;">
+                <input type="text" id="noticeTitleInput" placeholder="공지 제목" style="width:100%; padding:10px; margin-bottom:8px; border:1px solid #ddd; border-radius:8px;">
+                <textarea id="noticeBodyInput" placeholder="공지 내용" style="width:100%; padding:10px; height:80px; border:1px solid #ddd; border-radius:8px; font-family:inherit;"></textarea>
+                <button onclick="pushNotice()" class="btn-primary-tri" style="width:100%; padding:12px; margin-top:8px;">공지 등록</button>
             </div>
             <div id="noticeList"></div>
         </div>
@@ -186,58 +226,98 @@
 </div>
 
 <script>
-    const firebaseConfig = {
-        apiKey: "AIzaSyCCUWntonGOrv9_7pMODamJEf2hFwCex5I",
-        authDomain: "maha-trainee.firebaseapp.com",
-        databaseURL: "https://maha-trainee-default-rtdb.firebaseio.com",
-        projectId: "maha-trainee",
-        storageBucket: "maha-trainee.firebasestorage.app",
-        messagingSenderId: "474313055531",
-        appId: "1:474313055531:web:a7779782c1d196e06bb96e"
-    };
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
+    let db = null;
+    try {
+        const firebaseConfig = {
+            apiKey: "AIzaSyCCUWntonGOrv9_7pMODamJEf2hFwCex5I",
+            authDomain: "maha-trainee.firebaseapp.com",
+            databaseURL: "https://maha-trainee-default-rtdb.firebaseio.com",
+            projectId: "maha-trainee",
+            storageBucket: "maha-trainee.firebasestorage.app",
+            messagingSenderId: "474313055531",
+            appId: "1:474313055531:web:a7779782c1d196e06bb96e",
+            measurementId: "G-4MXCYN4HCQ"
+        };
+        if (window.firebase && !firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        if (window.firebase) db = firebase.database();
+    } catch (e) {
+        console.warn("Firebase init skipped:", e);
+    }
 
-    let user = JSON.parse(localStorage.getItem('futsal_user'));
-    let selectedDate = new Date().toISOString().split('T')[0];
-    let chosenEmoji = "⚽️";
+    function getKSTDateStr(dateObj = new Date()) {
+        const kst = new Date(dateObj.getTime() + (9 * 60 * 60 * 1000));
+        return kst.toISOString().split('T')[0];
+    }
+
+    let user = null;
+    try { user = JSON.parse(localStorage.getItem('futsal_user')); } catch (e) {}
+    if (!user || !user.uid) {
+        user = { uid: 'preview_tyranno', nick: '티라노', emoji: '🦖' };
+    }
+    let selectedDate = getKSTDateStr();
+    let chosenEmoji = user.emoji || "🦖";
+
+    // 미리보기용 예시 데이터 (Firebase에 데이터가 없을 때만 표시됨)
+    const todayKST = getKSTDateStr();
+    const MOCK_TRAININGS = [
+        { key: 'mock_m1', dateKey: todayKST, uid: user.uid, nick: user.nick, emoji: user.emoji, text: "워밍업 15분 (동적 스트레칭 + 라더 스텝)\n\n패스 & 컨트롤: 인사이드 2터치 원터치 전환 100회\n미니게임 3세트 진행.\n\n[느낀 점] 오른발 퍼스트 터치는 안정적이었는데 압박 들어올 때 시야가 좁아짐. 다음엔 미리 고개 들고 체크하기!", score: 4 },
+        { key: 'mock_m2', dateKey: todayKST, uid: user.uid, nick: user.nick, emoji: user.emoji, text: "하체 근력 및 코어 보강\n- 스쿼트 4세트 x 12회\n- 플랭크 1분 x 3세트\n- 스프린트 인터벌 30m x 6회", score: 5 },
+        { key: 'mock_f1', dateKey: todayKST, uid: 'friend_1', nick: '렉스', emoji: '⚽️', text: "오늘 여의도 풋살장 슈팅 연습 50개 완료! 왼발 감아차기 영점 잡히는 중 🔥", score: 5 },
+        { key: 'mock_f2', dateKey: todayKST, uid: 'friend_2', nick: '랩터', emoji: '🏃‍♀️', text: "안양천 5km 조깅 후 스트레칭 마무리. 컨디션 최고!", score: 4 },
+        { key: 'mock_f3', dateKey: todayKST, uid: 'friend_3', nick: '스피노', emoji: '💪', text: "골키퍼 반응속도 훈련 + 1대1 선방 연습 40분. 손목 테이핑 필수!", score: 3 }
+    ];
+    const MOCK_COMMENTS = {
+        mock_m1: [
+            { key: 'mc1', nick: '렉스', text: '기록 엄청 꼼꼼하다! 다음 경기 파이팅🔥' },
+            { key: 'mc2', nick: '랩터', text: '고개 들기 체크 공감합니다 ㅎㅎ' }
+        ],
+        mock_f1: [
+            { key: 'mc3', nick: '티라노', text: '왼발까지 장착하면 무적이네 ⚡️' }
+        ]
+    };
+    const MOCK_NOTICES = [
+        { title: '🔥 이번 주 토요일 정기 매치 안내', body: '장소: 영등포 다목적 풋살장 A구장\n시간: 오전 8:00 ~ 10:00\n준비물: 풋살화, 팀 조끼, 개인 물통\n※ 7시 45분까지 집합해서 워밍업 시작합니다!', date: '2026. 12. 21. 오전 9:00' },
+        { title: '📢 FC TYRANNO 유니폼 수요조사', body: '초록+보라+레드 신규 컬러 유니폼 사이즈 취합 중입니다. 이번 주 수요일까지 댓글로 남겨주세요.', date: '2026. 12. 18. 오후 6:30' }
+    ];
     
-    const emojis = ["🏃‍♀️","🏋️‍♀️","🚴‍♂️","🚵‍♀️","🚵‍♂️","🤸‍♀️","🧘‍♀️","🏊‍♀️","🤽‍♀️","⛹️‍♀️","🏄‍♀️","🧗‍♀️","⛷️","🏂","🏌️‍♀️","🤺","🏇","⛸️","🤼‍♀️","🤼‍♂️","🤸","🏋️","🧘","🤺","⛹️","🏊","🚣","🏄","🚴","🚵","🤾‍♀️","🤾‍♂️","🏌️","🏇","😀","😃","😄","😁","😆","😅","😂","🤣","☺️","😊","😇","🙂","🙃","😉","😌","😍","🥰","😘","😗","😙","😚","😋","😛","😝","😜","🤪","🤨","🧐","🤓","😎","🤩","🥳","😏","😒","😞","😔","😟","😕","🙁","☹️","😣","😖","😫","😩","🥺","😢","😭","😤","😠","😡","🤬","🤯","😳","🥵","🥶","😱","😨","😰","😥","😓","🤗","🤔","🤭","🤫","🤥","😶","😐","😑","😬","🙄","😯","😦","😧","😮","😲","🥱","😴","🤤","😪","😵","🤐","🥴","🤢","🤮","🤒","🤕","🐶","🐱","🐭","🐹","🐰","🦊","🐻","🐼","🐨","🐯","🦁","🐮","🐷","🐽","🐸","🍭","🙈","🙉","🙊","🐒","🐔","🐧","🐦","🐤","🐣","🐥","🦆","🦢","🦉","🦚","🦜","🐺","🐗","🐴","🦄","🐝","🐛","🦋","🐞","🐜","🦟","🦗","🕷️","🕸️","🐢","🐍","🦎","🐙","🦑","🦐","🦞","🦀","🐡","🐠","🐟","🐬","🐳","🐋","🐊","🐅","🐆","🦓","🦍","🦧","🐘","🦛","🦏","🐪","🐫","🦒","🦘","🐃","🐂","🐄","🐎","🐖","🐏","🐑","🐐","🦌","🐕","🐩","🐈","🐓","🦃","🕊️","🐇","🐁","🐀","🐿️","🦔","🐾","🐉","🐲","⚽️","👟","🔥","🏆","🥇","🥊","🥋","👽","👻","💩","🧤","❤️","👄","✨","⚡️","🌟","⭐","💪","🌈","🍕","🍔","🍦","🚀"];
+    const emojis = ["🦖","🦕","⚽️","🔥","👟","🏆","🥇","💪","🏃‍♀️","🏋️‍♀️","🚴‍♂️","🤸‍♀️","🧘‍♀️","🏊‍♀️","😀","😄","😁","😎","🤩","🥳","🐶","🐱","🦊","🐻","🐼","🐯","🦁","⚡","✨","🌟","⭐","❤️","🌈","🚀"];
 
     window.addEventListener('DOMContentLoaded', () => {
         initEmojiPicker();
-        const landing = document.getElementById('landingScreen');
+        updateUI();
+        loadLatestNotice();
+        // 랜딩 화면은 처음에 보여준 뒤 자동으로 사라짐
         setTimeout(() => {
-            landing.style.opacity = '0';
-            setTimeout(() => {
-                landing.style.display = 'none';
-                checkUserStatus();
-                loadLatestNotice();
-            }, 800);
-        }, 2500);
+            dismissLanding();
+        }, 2000);
     });
 
-    function checkUserStatus() {
-        if(!user || !user.uid) {
-            document.getElementById('profileOverlay').style.display = 'flex';
-        } else {
-            document.getElementById('mainApp').style.display = 'flex';
-            updateUI();
-        }
+    function dismissLanding() {
+        const landing = document.getElementById('landingScreen');
+        if (!landing || landing.style.display === 'none') return;
+        landing.style.opacity = '0';
+        setTimeout(() => { landing.style.display = 'none'; }, 400);
     }
 
     function saveProfile() {
         const nick = document.getElementById('nickInput').value.trim();
-        if(!nick) return alert("닉네임을 입력해주세요!");
+        if (!nick) return;
         const uid = (user && user.uid) ? user.uid : 'user_' + Math.random().toString(36).substr(2, 9);
-        user = { uid, nick, emoji: chosenEmoji }; 
-        localStorage.setItem('futsal_user', JSON.stringify(user));
-        location.reload();
+        user = { uid, nick, emoji: chosenEmoji };
+        try { localStorage.setItem('futsal_user', JSON.stringify(user)); } catch (e) {}
+        document.getElementById('profileOverlay').style.display = 'none';
+        updateUI();
+    }
+
+    function closeProfileModal() {
+        document.getElementById('profileOverlay').style.display = 'none';
     }
 
     function initEmojiPicker() {
         const picker = document.getElementById('emojiPicker');
-        if(!picker) return;
+        if (!picker) return;
         picker.innerHTML = '';
         emojis.forEach(e => {
             const span = document.createElement('div');
@@ -254,30 +334,61 @@
 
     async function fetchWeather() {
         const API_KEY = "5403e0b2d279b271aec846d66c8b9532";
-        const lat = 37.5665; const lon = 126.9780;
-        try {
-            const response = await fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric&lang=kr`);
-            const data = await response.json();
-            document.getElementById('currentTemp').innerText = Math.round(data.main.temp) + "°";
-            document.getElementById('weatherDesc').innerText = data.weather[0].description;
-            const iconCode = data.weather[0].icon;
-            document.getElementById('weatherIcon').innerHTML = `<img src="https://openweathermap.org/img/wn/${iconCode}@2x.png" width="60">`;
-        } catch (e) { document.getElementById('currentTemp').innerText = "??°"; }
+        const defaultLat = 37.5264; const defaultLon = 126.8962;
+        const tempEl = document.getElementById('currentTemp');
+        const descEl = document.getElementById('weatherDesc');
+        const iconEl = document.getElementById('weatherIcon');
+        const weatherMap = {
+            '튼구름': '구름 많음',
+            '온흐림': '흐림',
+            '약간의 구름이 낀 하늘': '구름 조금',
+            '맑음': '맑음',
+            '실 비': '이슬비',
+            '가벼운 비': '약한 비'
+        };
+
+        const loadByCoords = async (lat, lon, showLocationName) => {
+            try {
+                const response = await fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric&lang=kr`);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+                if (!data.main || !data.weather || !data.weather[0]) throw new Error("Invalid payload");
+                const rawDesc = data.weather[0].description;
+                const friendlyDesc = weatherMap[rawDesc] || rawDesc;
+                tempEl.innerText = Math.round(data.main.temp) + "°";
+                descEl.innerText = (showLocationName && data.name) ? `${data.name} · ${friendlyDesc}` : friendlyDesc;
+                const iconCode = data.weather[0].icon;
+                iconEl.innerHTML = `<img src="https://openweathermap.org/img/wn/${iconCode}@2x.png" width="58" alt="날씨 아이콘" onerror="this.outerHTML='🌤️'">`;
+            } catch (e) {
+                tempEl.innerText = "--°";
+                descEl.innerText = "날씨 정보를 불러올 수 없습니다";
+                iconEl.innerText = "🌤️";
+            }
+        };
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (pos) => loadByCoords(pos.coords.latitude, pos.coords.longitude, true),
+                () => loadByCoords(defaultLat, defaultLon, false),
+                { timeout: 5000 }
+            );
+        } else {
+            loadByCoords(defaultLat, defaultLon, false);
+        }
     }
 
     function switchView(viewName) {
         document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
         document.getElementById(viewName + 'View').classList.add('active');
         document.getElementById('sideMenu').style.display = 'none';
-        if(viewName === 'todo') { renderCalendar(); loadTrainings(); }
-        if(viewName === 'feed') loadGlobalFeed();
-        if(viewName === 'home') updateUI();
-        if(viewName === 'rank') calculateRanks();
-        if(viewName === 'notice') loadNotices();
+        if (viewName === 'todo') { renderCalendar(); loadTrainings(); }
+        if (viewName === 'feed') loadGlobalFeed();
+        if (viewName === 'home') updateUI();
+        if (viewName === 'rank') calculateRanks();
+        if (viewName === 'notice') loadNotices();
     }
 
     function updateUI() {
-        if(!user) return;
         document.getElementById('myNick').innerText = user.nick;
         document.getElementById('myEmoji').innerText = user.emoji;
         document.getElementById('todayDate').innerText = new Date().toLocaleDateString('ko-KR', {year:'numeric', month:'long', day:'numeric', weekday:'short'});
@@ -288,54 +399,83 @@
 
     function pushTraining() {
         const input = document.getElementById('trainInput');
-        if(!input.value) return;
-        db.ref(`trainings/${selectedDate}`).push({ uid: user.uid, nick: user.nick, emoji: user.emoji, text: input.value, score: 0, timestamp: Date.now() });
+        if (!input.value.trim() || !db) return;
+        db.ref(`trainings/${selectedDate}`).push({ uid: user.uid, nick: user.nick, emoji: user.emoji, text: input.value.trim(), score: 0, timestamp: Date.now() });
         input.value = '';
     }
 
     function loadTrainings() {
-        db.ref(`trainings/${selectedDate}`).on('value', (snapshot) => {
-            const container = document.getElementById('trainingContainer');
+        const container = document.getElementById('trainingContainer');
+        const renderMock = () => {
             container.innerHTML = '';
+            MOCK_TRAININGS.filter(t => t.uid === user.uid).forEach(t => renderCard(container, t, t.key, true, selectedDate));
+        };
+        if (!db) { renderMock(); return; }
+        db.ref(`trainings/${selectedDate}`).on('value', (snapshot) => {
+            container.innerHTML = '';
+            let hasMine = false;
             snapshot.forEach((child) => {
                 const data = child.val();
-                if(data.uid === user.uid) renderCard(container, data, child.key, true, selectedDate);
+                if (data.uid === user.uid) { hasMine = true; renderCard(container, data, child.key, true, selectedDate); }
             });
-        });
+            if (!hasMine) renderMock();
+        }, renderMock);
     }
 
     function loadUpcomingTodos() {
         const container = document.getElementById('todoPreviewContainer');
-        const todayStr = new Date().toISOString().split('T')[0];
+        const renderMock = () => {
+            container.innerHTML = '';
+            MOCK_TRAININGS.filter(t => t.uid === user.uid).forEach(data => {
+                const item = document.createElement('div');
+                item.className = 'todo-item-card';
+                item.onclick = () => { selectedDate = data.dateKey; switchView('todo'); };
+                const displayDate = data.dateKey.split('-').slice(1).join('/');
+                item.innerHTML = `<div style="flex:1; padding-right:8px;"><div style="font-size:11px;color:#00b894;font-weight:bold;">${displayDate} 훈련 (예시)</div><div style="font-weight:600; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${data.text.split('\n')[0]}</div></div><span>❯</span>`;
+                container.appendChild(item);
+            });
+        };
+        if (!db) { renderMock(); return; }
+        const todayStr = getKSTDateStr();
         db.ref('trainings').orderByKey().startAt(todayStr).limitToFirst(7).on('value', (snapshot) => {
             container.innerHTML = '';
+            let count = 0;
             snapshot.forEach(dateNode => {
                 dateNode.forEach(trainNode => {
                     const data = trainNode.val();
-                    if(data.uid === user.uid) {
+                    if (data.uid === user.uid) {
+                        count++;
                         const item = document.createElement('div');
                         item.className = 'todo-item-card';
                         item.onclick = () => { selectedDate = dateNode.key; switchView('todo'); };
                         const displayDate = dateNode.key.split('-').slice(1).join('/');
-                        item.innerHTML = `<div><div style="font-size:11px;color:#a18cd1;font-weight:bold;">${displayDate} 훈련</div><div style="font-weight:600;">${data.text}</div></div><span>❯</span>`;
+                        item.innerHTML = `<div style="flex:1; padding-right:8px;"><div style="font-size:11px;color:#00b894;font-weight:bold;">${displayDate} 훈련</div><div style="font-weight:600; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${data.text}</div></div><span>❯</span>`;
                         container.appendChild(item);
                     }
                 });
             });
-        });
+            if (count === 0) renderMock();
+        }, renderMock);
     }
 
     function loadGlobalFeed() {
-        db.ref('trainings').on('value', (snapshot) => {
-            const container = document.getElementById('feedContainer');
+        const container = document.getElementById('feedContainer');
+        const renderMock = () => {
             container.innerHTML = '';
+            MOCK_TRAININGS.filter(t => t.uid !== user.uid).forEach(t => renderCard(container, t, t.key, false, t.dateKey));
+        };
+        if (!db) { renderMock(); return; }
+        db.ref('trainings').on('value', (snapshot) => {
+            container.innerHTML = '';
+            let count = 0;
             snapshot.forEach(dateNode => {
                 dateNode.forEach(trainNode => {
                     const data = trainNode.val();
-                    if(data.uid !== user.uid) renderCard(container, data, trainNode.key, false, dateNode.key);
+                    if (data.uid !== user.uid) { count++; renderCard(container, data, trainNode.key, false, dateNode.key); }
                 });
             });
-        });
+            if (count === 0) renderMock();
+        }, renderMock);
     }
 
     function renderCard(container, data, key, isMine, dateKey) {
@@ -343,22 +483,22 @@
         card.className = 'train-card';
         const checkMine = (data.uid === user.uid);
         const displayDate = dateKey.split('-').slice(1).join('/');
-
+        const safeText = (data.text || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         card.innerHTML = `
             <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-                <div>
-                    <span style="font-size:0.75rem; color:#a18cd1; font-weight:bold;">${displayDate}</span><br>
-                    <span style="font-size:0.8rem; color:#888;">${data.nick} ${data.emoji}</span><br>
-                    <strong>${data.text}</strong>
+                <div style="flex:1; padding-right:10px;">
+                    <span style="font-size:0.75rem; color:#00b894; font-weight:bold;">${displayDate}</span><br>
+                    <span style="font-size:0.8rem; color:#6c5ce7; font-weight:700;">${data.nick} ${data.emoji}</span>
+                    <strong class="train-note-text">${safeText}</strong>
                 </div>
-                ${checkMine ? `<div style="display:flex; gap:10px;"><button onclick="editPost('${dateKey}','${key}','${data.text}')" style="border:none;background:none;color:#a18cd1;font-size:12px;font-weight:bold;">수정</button><button onclick="deletePost('${dateKey}','${key}')" style="border:none;background:none;color:red;font-size:12px;font-weight:bold;">삭제</button></div>` : ''}
+                ${checkMine ? `<div style="display:flex; gap:10px; flex-shrink:0;"><button onclick="deletePost('${dateKey}','${key}')" style="border:none;background:none;color:#ff4757;font-size:12px;font-weight:bold;cursor:pointer;">삭제</button></div>` : ''}
             </div>
             <div class="dot-container">${[1,2,3,4,5].map(i => `<div class="dot ${data.score >= i ? 'active' : ''}" onclick="${checkMine ? `updateScore('${dateKey}','${key}',${i})` : ''}"></div>`).join('')}</div>
             <div class="comment-section">
                 <div id="comments-${key}"></div>
                 <div style="display:flex; gap:5px; margin-top:10px;">
-                    <input type="text" id="c-input-${key}" onkeypress="if(event.keyCode==13) addComment('${key}')" placeholder="응원..." style="flex:1; padding:8px; border:1px solid #eee; border-radius:8px;">
-                    <button onclick="addComment('${key}')" style="background:#a18cd1; color:white; border:none; border-radius:8px; cursor:pointer;">💬</button>
+                    <input type="text" id="c-input-${key}" onkeypress="if(event.keyCode==13) addComment('${key}')" placeholder="응원 한마디..." style="flex:1; padding:8px; border:1px solid #eee; border-radius:8px;">
+                    <button onclick="addComment('${key}')" style="background:#6c5ce7; color:white; border:none; border-radius:8px; cursor:pointer; padding:0 12px;">💬</button>
                 </div>
             </div>`;
         container.prepend(card);
@@ -366,119 +506,166 @@
     }
 
     function loadComments(tK) {
+        const box = document.getElementById(`comments-${tK}`);
+        if (!box) return;
+        const renderMock = () => {
+            const list = MOCK_COMMENTS[tK] || [];
+            box.innerHTML = '';
+            list.forEach(d => {
+                const item = document.createElement('div');
+                item.className = 'comment-item';
+                item.innerHTML = `<span style="font-size:13px;"><b>${d.nick}</b> ${d.text}</span>`;
+                box.appendChild(item);
+            });
+        };
+        if (tK.startsWith('mock_') || !db) { renderMock(); return; }
         db.ref(`comments/${tK}`).on('value', (snapshot) => {
-            const box = document.getElementById(`comments-${tK}`);
-            if(!box) return; box.innerHTML = '';
+            if (!box) return; box.innerHTML = '';
             snapshot.forEach(c => {
                 const d = c.val();
                 const item = document.createElement('div');
                 item.className = 'comment-item';
-                item.innerHTML = `<span style="font-size:13px;"><b>${d.nick}</b> ${d.text}</span>${d.nick === user.nick ? `<div style="display:flex; gap:6px;"><span onclick="editComment('${tK}','${c.key}','${d.text}')" style="font-size:10px; color:#a18cd1; cursor:pointer;">수정</span><span onclick="deleteComment('${tK}','${c.key}')" style="font-size:10px; color:red; cursor:pointer;">삭제</span></div>` : ''}`;
+                item.innerHTML = `<span style="font-size:13px;"><b>${d.nick}</b> ${d.text}</span>${d.nick === user.nick ? `<span onclick="deleteComment('${tK}','${c.key}')" style="font-size:10px; color:#ff4757; cursor:pointer;">삭제</span>` : ''}`;
                 box.appendChild(item);
             });
         });
     }
 
     async function calculateRanks() {
-        const currentMonth = new Date().toISOString().slice(0, 7);
-        let planCounts = {}, scoreCounts = {}, commentCounts = {}, userEmojiMap = {};
-        const trainSnap = await db.ref('trainings').once('value');
-        trainSnap.forEach(dateNode => {
-            dateNode.forEach(trainNode => {
-                const d = trainNode.val();
-                userEmojiMap[d.nick] = d.emoji;
-                if (dateNode.key.startsWith(currentMonth)) {
-                    planCounts[d.nick] = (planCounts[d.nick] || 0) + 1;
-                    scoreCounts[d.nick] = (scoreCounts[d.nick] || 0) + (d.score || 0);
-                }
+        const renderMockRanks = () => {
+            const emojiMap = { '티라노': '🦖', '렉스': '⚽️', '랩터': '🏃‍♀️', '스피노': '💪' };
+            renderRankList('planRankList', { '티라노': 12, '렉스': 9, '랩터': 7 }, '회', emojiMap);
+            renderRankList('scoreRankList', { '렉스': 44, '티라노': 42, '스피노': 35 }, '점', emojiMap);
+            renderRankList('commentRankList', { '랩터': 18, '티라노': 15, '렉스': 11 }, '개', emojiMap);
+        };
+        try {
+            if (!db) throw new Error("No DB");
+            const currentMonth = getKSTDateStr().slice(0, 7);
+            let planCounts = {}, scoreCounts = {}, commentCounts = {}, userEmojiMap = {};
+            const trainSnap = await db.ref('trainings').once('value');
+            trainSnap.forEach(dateNode => {
+                dateNode.forEach(trainNode => {
+                    const d = trainNode.val();
+                    userEmojiMap[d.nick] = d.emoji;
+                    if (dateNode.key.startsWith(currentMonth)) {
+                        planCounts[d.nick] = (planCounts[d.nick] || 0) + 1;
+                        scoreCounts[d.nick] = (scoreCounts[d.nick] || 0) + (d.score || 0);
+                    }
+                });
             });
-        });
-        const commentSnap = await db.ref('comments').once('value');
-        commentSnap.forEach(postNode => { postNode.forEach(commentNode => { const c = commentNode.val(); commentCounts[c.nick] = (commentCounts[c.nick] || 0) + 1; }); });
-        renderRankList('planRankList', planCounts, '회', userEmojiMap);
-        renderRankList('scoreRankList', scoreCounts, '점', userEmojiMap);
-        renderRankList('commentRankList', commentCounts, '개', userEmojiMap);
+            const commentSnap = await db.ref('comments').once('value');
+            commentSnap.forEach(postNode => { postNode.forEach(commentNode => { const c = commentNode.val(); commentCounts[c.nick] = (commentCounts[c.nick] || 0) + 1; }); });
+            if (Object.keys(planCounts).length === 0) { renderMockRanks(); return; }
+            renderRankList('planRankList', planCounts, '회', userEmojiMap);
+            renderRankList('scoreRankList', scoreCounts, '점', userEmojiMap);
+            renderRankList('commentRankList', commentCounts, '개', userEmojiMap);
+        } catch (e) {
+            renderMockRanks();
+        }
     }
 
     function renderRankList(elementId, dataObj, unit, emojiMap) {
         const container = document.getElementById(elementId);
         const sorted = Object.entries(dataObj).map(([nick, val]) => ({ nick, val, emoji: emojiMap[nick] || '👤' })).sort((a, b) => b.val - a.val).slice(0, 3);
-        if(sorted.length === 0) { container.innerHTML = '<div style="font-size:12px; color:#aaa; text-align:center;">데이터 없음</div>'; return; }
+        if (sorted.length === 0) { container.innerHTML = '<div style="font-size:12px; color:#aaa; text-align:center;">데이터 없음</div>'; return; }
         container.innerHTML = sorted.map((item, idx) => `<div class="rank-item"><div class="rank-badge">${idx + 1}</div><div class="rank-info">${item.emoji} ${item.nick}</div><div class="rank-score">${item.val}${unit}</div></div>`).join('');
     }
 
     function loadHomeFeed() {
         const container = document.getElementById('homeFeedContainer');
+        const renderMock = () => {
+            container.innerHTML = '';
+            MOCK_TRAININGS.filter(t => t.uid !== user.uid).forEach(data => {
+                const displayDate = data.dateKey.split('-').slice(1).join('/');
+                const item = document.createElement('div');
+                item.className = 'mini-feed-card';
+                item.innerHTML = `<span style="font-size:20px;">${data.emoji}</span><div><div style="font-size:10px; color:#ff4757; font-weight:bold;">${displayDate}</div><div style="font-size:11px; color:#6c5ce7; font-weight:600;">${data.nick}</div><div style="font-size:13px; font-weight:600;">${data.text}</div></div>`;
+                container.appendChild(item);
+            });
+        };
+        if (!db) { renderMock(); return; }
         db.ref('trainings').limitToLast(10).on('value', (snapshot) => {
             container.innerHTML = ''; let count = 0;
             snapshot.forEach(dateNode => {
                 const dateKey = dateNode.key;
                 dateNode.forEach(trainNode => {
                     const data = trainNode.val();
-                    if(data.uid !== user.uid && count < 4) {
+                    if (data.uid !== user.uid && count < 4) {
                         const displayDate = dateKey.split('-').slice(1).join('/');
                         const item = document.createElement('div');
                         item.className = 'mini-feed-card';
-                        item.innerHTML = `<span style="font-size:20px;">${data.emoji}</span><div><div style="font-size:10px; color:#a18cd1; font-weight:bold;">${displayDate}</div><div style="font-size:11px; color:#888;">${data.nick}</div><div style="font-size:13px; font-weight:600;">${data.text}</div></div>`;
+                        item.innerHTML = `<span style="font-size:20px;">${data.emoji}</span><div><div style="font-size:10px; color:#ff4757; font-weight:bold;">${displayDate}</div><div style="font-size:11px; color:#6c5ce7; font-weight:600;">${data.nick}</div><div style="font-size:13px; font-weight:600;">${data.text}</div></div>`;
                         container.prepend(item); count++;
                     }
                 });
             });
-        });
+            if (count === 0) renderMock();
+        }, renderMock);
     }
 
-    // 공지사항 로직
     function pushNotice() {
         const title = document.getElementById('noticeTitleInput').value.trim();
         const body = document.getElementById('noticeBodyInput').value.trim();
-        if(!title || !body) return alert("내용을 입력해주세요!");
-        db.ref('notices').push({ title, body, date: new Date().toLocaleString(), timestamp: Date.now() });
+        if (!title || !body || !db) return;
+        db.ref('notices').push({ title, body, date: new Date().toLocaleString('ko-KR'), timestamp: Date.now() });
         document.getElementById('noticeTitleInput').value = '';
         document.getElementById('noticeBodyInput').value = '';
     }
 
     function loadNotices() {
+        const list = document.getElementById('noticeList');
+        const renderMock = () => {
+            list.innerHTML = '';
+            MOCK_NOTICES.forEach(d => {
+                const div = document.createElement('div');
+                div.className = 'notice-item-card';
+                div.innerHTML = `<div class="notice-date-text">${d.date}</div><div style="font-weight:bold; margin-bottom:5px; color:#3b0d75;">${d.title}</div><div style="font-size:13px; color:#555; white-space:pre-wrap;">${d.body}</div>`;
+                list.appendChild(div);
+            });
+        };
+        if (!db) { renderMock(); return; }
         db.ref('notices').orderByChild('timestamp').on('value', snap => {
-            const list = document.getElementById('noticeList'); list.innerHTML = '';
+            list.innerHTML = '';
+            if (!snap.exists()) { renderMock(); return; }
             snap.forEach(child => {
                 const d = child.val();
                 const div = document.createElement('div');
                 div.className = 'notice-item-card';
-                div.innerHTML = `<div class="notice-date-text">${d.date}</div><div style="font-weight:bold; margin-bottom:5px;">${d.title}</div><div style="font-size:13px; color:#666;">${d.body}</div>`;
+                div.innerHTML = `<div class="notice-date-text">${d.date}</div><div style="font-weight:bold; margin-bottom:5px; color:#3b0d75;">${d.title}</div><div style="font-size:13px; color:#555; white-space:pre-wrap;">${d.body}</div>`;
                 list.prepend(div);
             });
-        });
+        }, renderMock);
     }
 
     function loadLatestNotice() {
+        const el = document.getElementById('latestNoticeText');
+        if (!db) { el.innerText = MOCK_NOTICES[0].title; return; }
         db.ref('notices').orderByChild('timestamp').limitToLast(1).on('value', snap => {
-            if(!snap.exists()) { document.getElementById('latestNoticeText').innerText = "등록된 공지사항이 없습니다."; return; }
-            snap.forEach(child => { document.getElementById('latestNoticeText').innerText = child.val().title; });
-        });
+            if (!snap.exists()) { el.innerText = MOCK_NOTICES[0].title; return; }
+            snap.forEach(child => { el.innerText = child.val().title; });
+        }, () => { el.innerText = MOCK_NOTICES[0].title; });
     }
 
     function renderCalendar() {
         const grid = document.getElementById('calendarArea'); grid.innerHTML = '';
         const now = new Date(); const startDate = new Date(); startDate.setDate(now.getDate() - 15);
-        for(let i=0; i<31; i++) {
+        for (let i = 0; i < 31; i++) {
             const d = new Date(startDate); d.setDate(startDate.getDate() + i);
-            const ds = d.toISOString().split('T')[0];
+            const ds = getKSTDateStr(d);
             const box = document.createElement('div');
             box.className = `day-box ${ds === selectedDate ? 'active' : ''}`;
             box.id = `date-${ds}`;
             box.innerHTML = `<small style="font-size:10px;">${['일','월','화','수','목','금','토'][d.getDay()]}</small><br>${d.getDate()}`;
-            box.onclick = () => { selectedDate = ds; renderCalendar(); loadTrainings(); document.getElementById('dateLabel').innerText = `📅 ${ds} 훈련 일정`; };
+            box.onclick = () => { selectedDate = ds; renderCalendar(); loadTrainings(); document.getElementById('dateLabel').innerText = `📅 ${ds} 트레이닝 노트`; };
             grid.appendChild(box);
         }
         setTimeout(() => { document.getElementById(`date-${selectedDate}`)?.scrollIntoView({ behavior: 'smooth', inline: 'center' }); }, 100);
     }
 
-    function addComment(tK) { const input = document.getElementById(`c-input-${tK}`); if(!input.value) return; db.ref(`comments/${tK}`).push({ nick: user.nick, text: input.value }); input.value = ''; }
-    function editComment(tK, cK, oldText) { const nt = prompt("댓글 수정:", oldText); if(nt && nt !== oldText) db.ref(`comments/${tK}/${cK}`).update({ text: nt }); }
-    function deleteComment(tK, cK) { if(confirm("댓글 삭제?")) db.ref(`comments/${tK}/${cK}`).remove(); }
-    function editPost(dK, tK, oldText) { const newText = prompt("수정하시겠습니까?", oldText); if(newText && newText !== oldText) db.ref(`trainings/${dK}/${tK}`).update({ text: newText }); }
-    function updateScore(dK, tK, s) { db.ref(`trainings/${dK}/${tK}`).update({ score: s }); }
-    function deletePost(dK, tK) { if(confirm("삭제?")) db.ref(`trainings/${dK}/${tK}`).remove(); }
+    function addComment(tK) { const input = document.getElementById(`c-input-${tK}`); if (!input.value.trim() || !db) return; db.ref(`comments/${tK}`).push({ nick: user.nick, text: input.value.trim() }); input.value = ''; }
+    function deleteComment(tK, cK) { if (db) db.ref(`comments/${tK}/${cK}`).remove(); }
+    function updateScore(dK, tK, s) { if (db) db.ref(`trainings/${dK}/${tK}`).update({ score: s }); }
+    function deletePost(dK, tK) { if (db) db.ref(`trainings/${dK}/${tK}`).remove(); }
     function toggleMenu() { const menu = document.getElementById('sideMenu'); menu.style.display = (menu.style.display === 'flex') ? 'none' : 'flex'; }
     function openProfileEdit() { document.getElementById('modalTitle').innerText = "⚙️ 프로필 수정"; document.getElementById('nickInput').value = user.nick; chosenEmoji = user.emoji; initEmojiPicker(); document.getElementById('profileOverlay').style.display = 'flex'; }
 </script>
